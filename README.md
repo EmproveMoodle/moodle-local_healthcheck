@@ -26,13 +26,23 @@ Sin datos personales: solo conteos y nombres de componentes. Las series por tare
 
 ## Instalación
 
+En la flota de Emprove, con el instalador del repositorio `emprove-monitoring` (descarga la versión publicada,
+verifica su sha256, detecta Nginx o Apache y restringe la URL a la IP del monitor):
+
+```
+bash rollout/deploy_healthcheck.sh --moodle-root /var/www/moodle --monitor-ip <IP_MONITOR> \
+     --version v1.0.1 --sha256 <huella de rollout/healthcheck.version>
+```
+
+A mano:
+
 ```
 # Moodle 4.x: <moodle>/local/healthcheck   ·   Moodle >= 5.1: <moodle>/public/local/healthcheck
 sudo -u www-data php admin/cli/upgrade.php --non-interactive
 sudo -u www-data php local/healthcheck/cli/token.php --generate --allow-ips=<IP_MONITOR> --enable
 ```
 
-Automatizado para la flota: `rollout/deploy_healthcheck.sh` del repositorio `emprove-monitoring`.
+Funciona igual en Moodle Workplace (se basa en el mismo código de Moodle LMS).
 
 ## Herramientas CLI
 
