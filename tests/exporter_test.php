@@ -25,6 +25,8 @@ namespace local_healthcheck;
  * @covers     \local_healthcheck\exporter
  * @covers     \local_healthcheck\metric
  */
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_healthcheck\exporter::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_healthcheck\metric::class)]
 final class exporter_test extends \basic_testcase {
     public function test_render_unlabeled_and_labeled(): void {
         $out = exporter::render([

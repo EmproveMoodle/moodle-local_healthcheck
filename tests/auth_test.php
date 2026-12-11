@@ -24,6 +24,7 @@ namespace local_healthcheck;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \local_healthcheck\auth
  */
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_healthcheck\auth::class)]
 final class auth_test extends \advanced_testcase {
     /** @var string */
     protected $token;

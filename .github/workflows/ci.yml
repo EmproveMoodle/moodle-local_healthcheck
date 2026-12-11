@@ -23,9 +23,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # Una combinación con la PHP más vieja y otra con la más nueva que soporta cada versión de la flota.
+          - { php: "7.4", moodle-branch: MOODLE_401_STABLE }
           - { php: "8.1", moodle-branch: MOODLE_401_STABLE }
+          - { php: "8.1", moodle-branch: MOODLE_405_STABLE }
           - { php: "8.3", moodle-branch: MOODLE_405_STABLE }
-          - { php: "8.3", moodle-branch: MOODLE_501_STABLE }
+          - { php: "8.2", moodle-branch: MOODLE_501_STABLE }
+          - { php: "8.4", moodle-branch: MOODLE_501_STABLE }
+          - { php: "8.3", moodle-branch: MOODLE_503_STABLE }
+          - { php: "8.4", moodle-branch: MOODLE_503_STABLE }
 
     steps:
       - name: Check out repository code

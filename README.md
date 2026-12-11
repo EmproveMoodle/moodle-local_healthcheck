@@ -1,6 +1,6 @@
 # local_healthcheck
 
-Plugin Moodle que expone el estado de salud de la instancia en formato de texto Prometheus, para que Prometheus lo lea directamente (sin exporter intermedio). Compatible con Moodle 4.1, 4.5 y 5.1 (PHP 8.1–8.3).
+Plugin Moodle que expone el estado de salud de la instancia en formato de texto Prometheus, para que Prometheus lo lea directamente (sin exporter intermedio). Compatible con Moodle 4.1 LTS, 4.5 LTS, 5.1 y 5.3 LTS (PHP 7.4–8.4). Una sola rama para toda la flota.
 
 ## Qué expone (esquema v1, 23 métricas, aprobado el 2026-12-07)
 
@@ -56,6 +56,6 @@ Cada colector tiene su propia caché MUC: mantenimiento 30 s; plataforma, cron y
 
 ## Desarrollo
 
-PHPUnit: `vendor/bin/phpunit --testsuite local_healthcheck_testsuite`. CI con `moodle-plugin-ci` (phplint, phpcs, phpdoc, validate, phpunit) en Moodle 4.1 / 4.5 / 5.1.
+PHPUnit: `vendor/bin/phpunit --testsuite local_healthcheck_testsuite`. CI con `moodle-plugin-ci` (phplint, phpcs, phpdoc, validate, phpunit) en Moodle 4.1 / 4.5 / 5.1 / 5.3, cada uno con su PHP mínima y máxima.
 
 Traducciones: solo se incluye el paquete `en`, como recomienda Moodle HQ; el español se agrega vía AMOS si el plugin se publica.

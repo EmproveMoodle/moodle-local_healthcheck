@@ -31,6 +31,14 @@ namespace local_healthcheck;
  * @covers     \local_healthcheck\collector\checks
  * @covers     \local_healthcheck\collector\platform
  */
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_healthcheck\collector_manager::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_healthcheck\collector\maintenance::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_healthcheck\collector\cron::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_healthcheck\collector\tasks::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_healthcheck\collector\users::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_healthcheck\collector\plugins::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_healthcheck\collector\checks::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_healthcheck\collector\platform::class)]
 final class collectors_test extends \advanced_testcase {
     /**
      * Index metrics by name.
