@@ -47,12 +47,21 @@ class cron extends base {
         $interval = (int)get_config('tool_task', 'lastcroninterval');
         $keepalive = (int)!empty(get_config('core', 'cron_keepalive'));
         return [
-            metric::single('moodle_cron_last_start_timestamp_seconds',
-                'Unix time of the last cron start (tool_task/lastcronstart); 0 if cron never ran.', $laststart),
-            metric::single('moodle_cron_last_interval_seconds',
-                'Seconds between the two most recent cron runs (tool_task/lastcroninterval).', $interval),
-            metric::single('moodle_cron_keepalive_enabled',
-                '1 if the cron_keepalive setting is configured with a value greater than 0.', $keepalive),
+            metric::single(
+                'moodle_cron_last_start_timestamp_seconds',
+                'Unix time of the last cron start (tool_task/lastcronstart); 0 if cron never ran.',
+                $laststart
+            ),
+            metric::single(
+                'moodle_cron_last_interval_seconds',
+                'Seconds between the two most recent cron runs (tool_task/lastcroninterval).',
+                $interval
+            ),
+            metric::single(
+                'moodle_cron_keepalive_enabled',
+                '1 if the cron_keepalive setting is configured with a value greater than 0.',
+                $keepalive
+            ),
         ];
     }
 }

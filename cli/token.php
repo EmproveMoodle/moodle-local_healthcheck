@@ -61,8 +61,15 @@ Example:
 
 EOT;
 
-if ($options['help'] || !array_filter([$options['generate'], $options['revoke'], $options['status'],
-        $options['allow-ips'] !== null, $options['enable'], $options['disable']])) {
+$actions = [
+    $options['generate'],
+    $options['revoke'],
+    $options['status'],
+    $options['allow-ips'] !== null,
+    $options['enable'],
+    $options['disable'],
+];
+if ($options['help'] || !array_filter($actions)) {
     echo $help;
     exit(0);
 }

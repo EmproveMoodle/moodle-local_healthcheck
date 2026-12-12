@@ -71,8 +71,10 @@ class collector_manager {
         $start = microtime(true);
         $cache = $this->usecache ? \cache::make('local_healthcheck', 'collectors') : null;
         $metrics = [];
-        $errors = new metric('moodle_healthcheck_collect_errors',
-            '1 if the collector failed on its last run (its previous result is served if available).');
+        $errors = new metric(
+            'moodle_healthcheck_collect_errors',
+            '1 if the collector failed on its last run (its previous result is served if available).'
+        );
 
         foreach ($this->collectors as $collector) {
             $name = $collector->get_name();
@@ -87,7 +89,6 @@ class collector_manager {
                 $failed = 0;
             } catch (\Throwable $e) {
                 debugging('local_healthcheck collector ' . $name . ' failed: ' . $e->getMessage(), DEBUG_DEVELOPER);
-                error_log('local_healthcheck collector ' . $name . ' failed: ' . $e->getMessage());
                 $result = $cached ? $cached['metrics'] : [];
                 $failed = 1;
             }
@@ -102,8 +103,11 @@ class collector_manager {
         require(__DIR__ . '/../version.php');
         $info = (new metric('moodle_healthcheck_info', 'local_healthcheck version (value is always 1).'))
             ->add(1, ['plugin_version' => $plugin->release]);
-        $duration = metric::single('moodle_healthcheck_collect_duration_seconds',
-            'Seconds spent producing this response.', round(microtime(true) - $start, 6));
+        $duration = metric::single(
+            'moodle_healthcheck_collect_duration_seconds',
+            'Seconds spent producing this response.',
+            round(microtime(true) - $start, 6)
+        );
 
         return array_merge([$info, $duration, $errors], $metrics);
     }

@@ -52,12 +52,17 @@ class tasks extends base {
         $metrics = [];
 
         // Scheduled tasks failing (only tasks cron would actually run).
-        $failing = array_filter($DB->get_records_select('task_scheduled', 'faildelay > 0 AND disabled = 0', null,
-            'classname'), [$this, 'runnable']);
-        $metrics[] = metric::single('moodle_scheduled_tasks_failing',
-            'Enabled scheduled tasks with faildelay greater than 0.', count($failing));
-        $detail = new metric('moodle_scheduled_task_faildelay_seconds',
-            'Current faildelay per failing scheduled task (only failing tasks are listed).');
+        $candidates = $DB->get_records_select('task_scheduled', 'faildelay > 0 AND disabled = 0', null, 'classname');
+        $failing = array_filter($candidates, [$this, 'runnable']);
+        $metrics[] = metric::single(
+            'moodle_scheduled_tasks_failing',
+            'Enabled scheduled tasks with faildelay greater than 0.',
+            count($failing)
+        );
+        $detail = new metric(
+            'moodle_scheduled_task_faildelay_seconds',
+            'Current faildelay per failing scheduled task (only failing tasks are listed).'
+        );
         foreach ($failing as $task) {
             $detail->add((int)$task->faildelay, ['task' => $task->classname]);
         }
@@ -65,22 +70,31 @@ class tasks extends base {
 
         // Scheduled tasks overdue. Tasks of disabled plugins never run and would look overdue forever,
         // so only tasks cron would actually run are counted.
-        $overdue = array_filter($DB->get_records_select('task_scheduled',
+        $candidates = $DB->get_records_select(
+            'task_scheduled',
             'disabled = 0 AND nextruntime IS NOT NULL AND nextruntime > 0 AND nextruntime < :threshold',
-            ['threshold' => $now - self::OVERDUE_AFTER]), [$this, 'runnable']);
-        $metrics[] = metric::single('moodle_scheduled_tasks_overdue',
-            'Runnable scheduled tasks whose next run time passed more than one hour ago.', count($overdue));
+            ['threshold' => $now - self::OVERDUE_AFTER]
+        );
+        $overdue = array_filter($candidates, [$this, 'runnable']);
+        $metrics[] = metric::single(
+            'moodle_scheduled_tasks_overdue',
+            'Runnable scheduled tasks whose next run time passed more than one hour ago.',
+            count($overdue)
+        );
 
         // Running tasks (timestarted exists since the "tasks running now" feature).
         $running = new metric('moodle_tasks_running', 'Tasks currently running (timestarted is set).');
-        $oldest = new metric('moodle_task_running_oldest_start_timestamp_seconds',
-            'Start time of the longest running task; absent when nothing is running.');
+        $oldest = new metric(
+            'moodle_task_running_oldest_start_timestamp_seconds',
+            'Start time of the longest running task; absent when nothing is running.'
+        );
         foreach (['scheduled' => 'task_scheduled', 'adhoc' => 'task_adhoc'] as $type => $table) {
             if (!$this->has_field($table, 'timestarted')) {
                 continue;
             }
             $row = $DB->get_record_sql(
-                "SELECT COUNT(1) AS cnt, MIN(timestarted) AS oldest FROM {{$table}} WHERE timestarted IS NOT NULL");
+                "SELECT COUNT(1) AS cnt, MIN(timestarted) AS oldest FROM {{$table}} WHERE timestarted IS NOT NULL"
+            );
             $running->add((int)$row->cnt, ['type' => $type]);
             if (!empty($row->oldest)) {
                 $oldest->add((int)$row->oldest, ['type' => $type]);
@@ -93,10 +107,13 @@ class tasks extends base {
         $queued = $DB->count_records('task_adhoc');
         $metrics[] = metric::single('moodle_adhoc_tasks_queued', 'Ad hoc tasks in the queue.', $queued);
 
-        $adhocfailing = new metric('moodle_adhoc_tasks_failing',
-            'Ad hoc tasks with faildelay greater than 0, per class (only failing classes are listed).');
+        $adhocfailing = new metric(
+            'moodle_adhoc_tasks_failing',
+            'Ad hoc tasks with faildelay greater than 0, per class (only failing classes are listed).'
+        );
         $rows = $DB->get_records_sql(
-            "SELECT classname, COUNT(1) AS cnt FROM {task_adhoc} WHERE faildelay > 0 GROUP BY classname ORDER BY classname");
+            "SELECT classname, COUNT(1) AS cnt FROM {task_adhoc} WHERE faildelay > 0 GROUP BY classname ORDER BY classname"
+        );
         foreach ($rows as $row) {
             $adhocfailing->add((int)$row->cnt, ['classname' => $row->classname]);
         }
@@ -104,8 +121,10 @@ class tasks extends base {
 
         $pendingwhere = $this->has_field('task_adhoc', 'timestarted') ? 'WHERE timestarted IS NULL' : '';
         $oldestqueued = $DB->get_field_sql("SELECT MIN(nextruntime) FROM {task_adhoc} {$pendingwhere}");
-        $oldestmetric = new metric('moodle_adhoc_task_oldest_queued_timestamp_seconds',
-            'Next run time of the oldest pending ad hoc task; absent when the queue is empty.');
+        $oldestmetric = new metric(
+            'moodle_adhoc_task_oldest_queued_timestamp_seconds',
+            'Next run time of the oldest pending ad hoc task; absent when the queue is empty.'
+        );
         if (!empty($oldestqueued)) {
             $oldestmetric->add((int)$oldestqueued);
         }

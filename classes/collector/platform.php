@@ -45,8 +45,11 @@ class platform extends base {
         return [
             (new metric('moodle_info', 'Moodle version information (value is always 1).'))
                 ->add(1, ['release' => (string)($CFG->release ?? ''), 'branch' => (string)($CFG->branch ?? '')]),
-            metric::single('moodle_upgrade_pending',
-                '1 if new code is on disk and admin/cli/upgrade.php has not been run.', (int)moodle_needs_upgrading()),
+            metric::single(
+                'moodle_upgrade_pending',
+                '1 if new code is on disk and admin/cli/upgrade.php has not been run.',
+                (int)moodle_needs_upgrading()
+            ),
         ];
     }
 }

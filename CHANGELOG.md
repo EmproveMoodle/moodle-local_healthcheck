@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.4 — 2026-12-11
+
+- Estilo de código según moodle-cs (sin cambios de funcionamiento):
+  - Llamadas multilínea con un argumento por línea y paréntesis de cierre en su propia línea (PSR-12).
+  - Se quita `error_log()` (prohibido en Moodle); el fallo de un colector ya se reporta con `debugging()`
+    y con la métrica `moodle_healthcheck_collect_errors`.
+  - Se quitan los atributos `CoversClass`: Moodle recomienda no usarlos en plugins que soportan versiones
+    anteriores a 5.0, y ocultaban el `@covers` de la clase al revisor.
+
 ## 1.0.3 — 2026-12-11
 
 - Solo pruebas y estilo (sin cambios de funcionamiento respecto a 1.0.2):

@@ -57,8 +57,11 @@ class maintenance extends base {
         $later = (int)get_config('core', 'maintenance_later');
         return [
             metric::single('moodle_maintenance_enabled', '1 if site maintenance mode is enabled from the UI.', $enabled),
-            metric::single('moodle_maintenance_scheduled_timestamp_seconds',
-                'Unix time of the scheduled maintenance start (maintenance_later), 0 if none.', $later > 0 ? $later : 0),
+            metric::single(
+                'moodle_maintenance_scheduled_timestamp_seconds',
+                'Unix time of the scheduled maintenance start (maintenance_later), 0 if none.',
+                $later > 0 ? $later : 0
+            ),
         ];
     }
 }

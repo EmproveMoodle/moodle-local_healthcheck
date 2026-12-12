@@ -25,8 +25,6 @@ namespace local_healthcheck;
  * @covers     \local_healthcheck\exporter
  * @covers     \local_healthcheck\metric
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\local_healthcheck\exporter::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\local_healthcheck\metric::class)]
 final class exporter_test extends \basic_testcase {
     /**
      * Render unlabeled and labeled.
@@ -55,7 +53,9 @@ final class exporter_test extends \basic_testcase {
                 ->add(240, ['task' => '\\core\\task\\send_new_user_passwords_task']),
         ]);
         $this->assertStringContainsString(
-            'moodle_scheduled_task_faildelay_seconds{task="\\\\core\\\\task\\\\send_new_user_passwords_task"} 240', $out);
+            'moodle_scheduled_task_faildelay_seconds{task="\\\\core\\\\task\\\\send_new_user_passwords_task"} 240',
+            $out
+        );
         $this->assertSame('a\\"b\\nc', exporter::escape_label("a\"b\nc"));
     }
 

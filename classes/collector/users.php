@@ -58,7 +58,8 @@ class users extends base {
 
         $rows = $DB->get_records_sql(
             "SELECT suspended, COUNT(1) AS cnt FROM {user} WHERE deleted = 0 AND id <> :guestid GROUP BY suspended",
-            ['guestid' => $guestid]);
+            ['guestid' => $guestid]
+        );
         $active = 0;
         $suspended = 0;
         foreach ($rows as $row) {
@@ -74,8 +75,11 @@ class users extends base {
 
         $accessed = new metric('moodle_users_accessed', 'Registered accounts that accessed the site within the window.');
         foreach (['1d' => DAYSECS, '30d' => 30 * DAYSECS] as $window => $seconds) {
-            $count = $DB->count_records_select('user', 'deleted = 0 AND id <> :guestid AND lastaccess > :since',
-                ['guestid' => $guestid, 'since' => $now - $seconds]);
+            $count = $DB->count_records_select(
+                'user',
+                'deleted = 0 AND id <> :guestid AND lastaccess > :since',
+                ['guestid' => $guestid, 'since' => $now - $seconds]
+            );
             $accessed->add($count, ['window' => $window]);
         }
         return [$users, $accessed];

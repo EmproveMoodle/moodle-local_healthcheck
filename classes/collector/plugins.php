@@ -68,8 +68,10 @@ class plugins extends base {
     public function collect(): array {
         $map = self::status_map();
         $counts = array_fill_keys(array_values($map), 0);
-        $detail = new metric('moodle_plugin_problem',
-            'Plugin in an abnormal state (value is always 1; only abnormal plugins are listed).');
+        $detail = new metric(
+            'moodle_plugin_problem',
+            'Plugin in an abnormal state (value is always 1; only abnormal plugins are listed).'
+        );
 
         $manager = core_plugin_manager::instance();
         foreach ($manager->get_plugins() as $type => $plugins) {

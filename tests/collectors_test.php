@@ -31,14 +31,6 @@ namespace local_healthcheck;
  * @covers     \local_healthcheck\collector\checks
  * @covers     \local_healthcheck\collector\platform
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\local_healthcheck\collector_manager::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\local_healthcheck\collector\maintenance::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\local_healthcheck\collector\cron::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\local_healthcheck\collector\tasks::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\local_healthcheck\collector\users::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\local_healthcheck\collector\plugins::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\local_healthcheck\collector\checks::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\local_healthcheck\collector\platform::class)]
 final class collectors_test extends \advanced_testcase {
     /**
      * Index metrics by name.
@@ -126,8 +118,10 @@ final class collectors_test extends \advanced_testcase {
     public function test_adhoc_queue_and_failing(): void {
         $this->resetAfterTest();
         $m = $this->by_name((new collector\tasks())->collect());
-        $this->assertEmpty($m['moodle_adhoc_task_oldest_queued_timestamp_seconds']->samples,
-            'An empty queue must not expose an oldest timestamp.');
+        $this->assertEmpty(
+            $m['moodle_adhoc_task_oldest_queued_timestamp_seconds']->samples,
+            'An empty queue must not expose an oldest timestamp.'
+        );
 
         $task = new task\selftest_fail();
         \core\task\manager::queue_adhoc_task($task);
@@ -136,8 +130,10 @@ final class collectors_test extends \advanced_testcase {
 
         $m = $this->by_name((new collector\tasks())->collect());
         $this->assertGreaterThanOrEqual(1, $m['moodle_adhoc_tasks_queued']->samples[0]['value']);
-        $this->assertSame('\\local_healthcheck\\task\\selftest_fail',
-            $m['moodle_adhoc_tasks_failing']->samples[0]['labels']['classname']);
+        $this->assertSame(
+            '\\local_healthcheck\\task\\selftest_fail',
+            $m['moodle_adhoc_tasks_failing']->samples[0]['labels']['classname']
+        );
         $this->assertNotEmpty($m['moodle_adhoc_task_oldest_queued_timestamp_seconds']->samples);
     }
 

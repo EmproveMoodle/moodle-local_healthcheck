@@ -70,8 +70,10 @@ class checks extends base {
      * @return metric[]
      */
     public function collect(): array {
-        $metric = new metric('moodle_check_result',
-            'Moodle status check result: 0 ok, 1 info, 2 warning, 3 error, 4 critical, -1 n/a, -2 unknown.');
+        $metric = new metric(
+            'moodle_check_result',
+            'Moodle status check result: 0 ok, 1 info, 2 warning, 3 error, 4 critical, -1 n/a, -2 unknown.'
+        );
         foreach (\core\check\manager::get_checks('status') as $check) {
             try {
                 $status = $check->get_result()->get_status();
