@@ -25,8 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_healthcheck';
-$plugin->version   = 2026121100;
-$plugin->release   = '1.0.1';
+$plugin->version   = 2026121101;
+$plugin->release   = '1.0.2';
 $plugin->requires  = 2022112800; // Moodle 4.1 LTS.
 $plugin->supported = [401, 503]; // 4.1 LTS → 5.3 LTS.
 $plugin->maturity  = MATURITY_STABLE;

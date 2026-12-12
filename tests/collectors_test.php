@@ -86,6 +86,28 @@ final class collectors_test extends \advanced_testcase {
         $this->assertContains('\\core\\task\\session_cleanup_task', $labels);
     }
 
+    public function test_overdue_ignores_tasks_of_disabled_plugins(): void {
+        global $DB;
+        $this->resetAfterTest();
+        set_config('enrol_plugins_enabled', 'manual,guest,self,cohort');
+        \core_plugin_manager::reset_caches();
+        $core = '\\core\\task\\session_cleanup_task';
+        $disabledplugin = '\\enrol_flatfile\\task\\flatfile_sync_task';
+        foreach ([$core, $disabledplugin] as $classname) {
+            $DB->set_field('task_scheduled', 'nextruntime', time() + HOURSECS, ['classname' => $classname]);
+            $DB->set_field('task_scheduled', 'disabled', 0, ['classname' => $classname]);
+        }
+        $m = $this->by_name((new collector\tasks())->collect());
+        $before = $m['moodle_scheduled_tasks_overdue']->samples[0]['value'];
+
+        foreach ([$core, $disabledplugin] as $classname) {
+            $DB->set_field('task_scheduled', 'nextruntime', time() - 2 * HOURSECS, ['classname' => $classname]);
+        }
+        $m = $this->by_name((new collector\tasks())->collect());
+        // Only the core task counts: enrol_flatfile is disabled, so cron never runs its task.
+        $this->assertSame($before + 1, $m['moodle_scheduled_tasks_overdue']->samples[0]['value']);
+    }
+
     public function test_adhoc_queue_and_failing(): void {
         $this->resetAfterTest();
         $m = $this->by_name((new collector\tasks())->collect());

@@ -51,9 +51,9 @@ class tasks extends base {
         $now = time();
         $metrics = [];
 
-        // Scheduled tasks failing.
-        $failing = $DB->get_records_select('task_scheduled', 'faildelay > 0 AND disabled = 0', null,
-            'classname', 'id, classname, faildelay');
+        // Scheduled tasks failing (only tasks cron would actually run).
+        $failing = array_filter($DB->get_records_select('task_scheduled', 'faildelay > 0 AND disabled = 0', null,
+            'classname'), [$this, 'runnable']);
         $metrics[] = metric::single('moodle_scheduled_tasks_failing',
             'Enabled scheduled tasks with faildelay greater than 0.', count($failing));
         $detail = new metric('moodle_scheduled_task_faildelay_seconds',
@@ -63,12 +63,13 @@ class tasks extends base {
         }
         $metrics[] = $detail;
 
-        // Scheduled tasks overdue.
-        $overdue = $DB->count_records_select('task_scheduled',
+        // Scheduled tasks overdue. Tasks of disabled plugins never run and would look overdue forever,
+        // so only tasks cron would actually run are counted.
+        $overdue = array_filter($DB->get_records_select('task_scheduled',
             'disabled = 0 AND nextruntime IS NOT NULL AND nextruntime > 0 AND nextruntime < :threshold',
-            ['threshold' => $now - self::OVERDUE_AFTER]);
+            ['threshold' => $now - self::OVERDUE_AFTER]), [$this, 'runnable']);
         $metrics[] = metric::single('moodle_scheduled_tasks_overdue',
-            'Enabled scheduled tasks whose next run time passed more than one hour ago.', $overdue);
+            'Runnable scheduled tasks whose next run time passed more than one hour ago.', count($overdue));
 
         // Running tasks (timestarted exists since the "tasks running now" feature).
         $running = new metric('moodle_tasks_running', 'Tasks currently running (timestarted is set).');
@@ -111,6 +112,25 @@ class tasks extends base {
         $metrics[] = $oldestmetric;
 
         return $metrics;
+    }
+
+    /**
+     * Whether cron would actually run a scheduled task: its class exists, it is not disabled (config overrides
+     * included) and its component is enabled or the task runs anyway. Mirrors \core\task\manager.
+     *
+     * @param \stdClass $record Full task_scheduled record.
+     * @return bool
+     */
+    public function runnable(\stdClass $record): bool {
+        if (!class_exists('\\' . ltrim($record->classname, '\\'))) {
+            return false;
+        }
+        $task = \core\task\manager::scheduled_task_from_record($record);
+        if (!$task || $task->get_disabled()) {
+            return false;
+        }
+        $plugininfo = \core_plugin_manager::instance()->get_plugin_info($task->get_component());
+        return !($plugininfo && $plugininfo->is_enabled() === false && !$task->get_run_if_component_disabled());
     }
 
     /**

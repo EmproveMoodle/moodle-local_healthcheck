@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2 — 2026-12-11
+
+- `moodle_scheduled_tasks_overdue` y `moodle_scheduled_tasks_failing` cuentan solo tareas que cron realmente ejecuta:
+  se excluyen las de plugins deshabilitados (p. ej. enrol_paypal, repository_dropbox), que Moodle nunca corre y
+  aparecían como vencidas para siempre. Hallazgo del piloto en sandbox.emprove.com.mx (20 falsos positivos → 0).
+
 ## 1.0.1 — 2026-12-11
 
 - Soporte declarado de Moodle 4.1 LTS a 5.3 LTS (`supported = [401, 503]`).
