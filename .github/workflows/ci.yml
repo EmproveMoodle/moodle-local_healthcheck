@@ -8,7 +8,7 @@ jobs:
 
     services:
       mariadb:
-        image: mariadb:10.11
+        image: mariadb:${{ matrix.mariadb }}
         env:
           MYSQL_USER: root
           MYSQL_ALLOW_EMPTY_PASSWORD: "true"
@@ -16,7 +16,7 @@ jobs:
           MYSQL_COLLATION_SERVER: utf8mb4_unicode_ci
         ports: [3306:3306]
         options: >-
-          --health-cmd="mysqladmin ping"
+          --health-cmd="mariadb-admin ping"
           --health-interval 10s --health-timeout 5s --health-retries 3
 
     strategy:
@@ -24,14 +24,15 @@ jobs:
       matrix:
         include:
           # Una combinación con la PHP más vieja y otra con la más nueva que soporta cada versión de la flota.
-          - { php: "7.4", moodle-branch: MOODLE_401_STABLE }
-          - { php: "8.1", moodle-branch: MOODLE_401_STABLE }
-          - { php: "8.1", moodle-branch: MOODLE_405_STABLE }
-          - { php: "8.3", moodle-branch: MOODLE_405_STABLE }
-          - { php: "8.2", moodle-branch: MOODLE_501_STABLE }
-          - { php: "8.4", moodle-branch: MOODLE_501_STABLE }
-          - { php: "8.3", moodle-branch: MOODLE_503_STABLE }
-          - { php: "8.4", moodle-branch: MOODLE_503_STABLE }
+          # Moodle 5.3 exige MariaDB 11.4 o superior; las demás versiones se prueban con 10.11.
+          - { php: "7.4", moodle-branch: MOODLE_401_STABLE, mariadb: "10.11" }
+          - { php: "8.1", moodle-branch: MOODLE_401_STABLE, mariadb: "10.11" }
+          - { php: "8.1", moodle-branch: MOODLE_405_STABLE, mariadb: "10.11" }
+          - { php: "8.3", moodle-branch: MOODLE_405_STABLE, mariadb: "10.11" }
+          - { php: "8.2", moodle-branch: MOODLE_501_STABLE, mariadb: "10.11" }
+          - { php: "8.4", moodle-branch: MOODLE_501_STABLE, mariadb: "10.11" }
+          - { php: "8.3", moodle-branch: MOODLE_503_STABLE, mariadb: "11.4" }
+          - { php: "8.4", moodle-branch: MOODLE_503_STABLE, mariadb: "11.4" }
 
     steps:
       - name: Check out repository code
