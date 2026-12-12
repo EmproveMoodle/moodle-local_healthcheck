@@ -54,6 +54,9 @@ final class collectors_test extends \advanced_testcase {
         return $out;
     }
 
+    /**
+     * Maintenance.
+     */
     public function test_maintenance(): void {
         $this->resetAfterTest();
         $m = $this->by_name((new collector\maintenance())->collect());
@@ -63,6 +66,9 @@ final class collectors_test extends \advanced_testcase {
         $this->assertSame(1, $m['moodle_maintenance_enabled']->samples[0]['value']);
     }
 
+    /**
+     * Cron timestamp.
+     */
     public function test_cron_timestamp(): void {
         $this->resetAfterTest();
         set_config('lastcronstart', 1796662800, 'tool_task');
@@ -70,6 +76,9 @@ final class collectors_test extends \advanced_testcase {
         $this->assertSame(1796662800, $m['moodle_cron_last_start_timestamp_seconds']->samples[0]['value']);
     }
 
+    /**
+     * Failing scheduled task is listed.
+     */
     public function test_failing_scheduled_task_is_listed(): void {
         global $DB;
         $this->resetAfterTest();
@@ -86,6 +95,9 @@ final class collectors_test extends \advanced_testcase {
         $this->assertContains('\\core\\task\\session_cleanup_task', $labels);
     }
 
+    /**
+     * Overdue ignores tasks of disabled plugins.
+     */
     public function test_overdue_ignores_tasks_of_disabled_plugins(): void {
         global $DB;
         $this->resetAfterTest();
@@ -108,6 +120,9 @@ final class collectors_test extends \advanced_testcase {
         $this->assertSame($before + 1, $m['moodle_scheduled_tasks_overdue']->samples[0]['value']);
     }
 
+    /**
+     * Adhoc queue and failing.
+     */
     public function test_adhoc_queue_and_failing(): void {
         $this->resetAfterTest();
         $m = $this->by_name((new collector\tasks())->collect());
@@ -126,6 +141,9 @@ final class collectors_test extends \advanced_testcase {
         $this->assertNotEmpty($m['moodle_adhoc_task_oldest_queued_timestamp_seconds']->samples);
     }
 
+    /**
+     * User counts.
+     */
     public function test_user_counts(): void {
         $this->resetAfterTest();
         $gen = $this->getDataGenerator();
@@ -143,6 +161,9 @@ final class collectors_test extends \advanced_testcase {
         $this->assertSame($suspended + 1, $m['moodle_users']->samples[1]['value']);
     }
 
+    /**
+     * Plugins summary has every status.
+     */
     public function test_plugins_summary_has_every_status(): void {
         $this->resetAfterTest();
         $m = $this->by_name((new collector\plugins())->collect());
@@ -151,6 +172,9 @@ final class collectors_test extends \advanced_testcase {
         $this->assertSame(['delete', 'downgrade', 'missing', 'new', 'upgrade'], $statuses);
     }
 
+    /**
+     * Checks have valid severity.
+     */
     public function test_checks_have_valid_severity(): void {
         $this->resetAfterTest();
         $m = $this->by_name((new collector\checks())->collect());
@@ -161,23 +185,37 @@ final class collectors_test extends \advanced_testcase {
         }
     }
 
+    /**
+     * Manager isolates collector errors.
+     */
     public function test_manager_isolates_collector_errors(): void {
         $this->resetAfterTest();
         $broken = new class extends collector\base {
+            /**
+             * Name of the test collector.
+             */
             public function get_name(): string {
                 return 'broken';
             }
+            /**
+             * Always fails, to prove the manager isolates errors.
+             */
             public function collect(): array {
                 throw new \RuntimeException('boom');
             }
         };
         $out = (new collector_manager([new collector\maintenance(), $broken], false))->render();
+        // The manager reports the failure through debugging(); the test expects exactly that call.
+        $this->assertDebuggingCalled('local_healthcheck collector broken failed: boom');
         $this->assertStringContainsString('moodle_healthcheck_collect_errors{collector="broken"} 1', $out);
         $this->assertStringContainsString('moodle_healthcheck_collect_errors{collector="maintenance"} 0', $out);
         $this->assertStringContainsString('moodle_maintenance_enabled 0', $out);
         $this->assertStringContainsString('moodle_healthcheck_info{plugin_version=', $out);
     }
 
+    /**
+     * Full output contains the approved schema.
+     */
     public function test_full_output_contains_the_approved_schema(): void {
         $this->resetAfterTest();
         $out = (new collector_manager(null, false))->render();

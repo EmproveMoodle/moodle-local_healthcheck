@@ -28,6 +28,9 @@ namespace local_healthcheck;
 #[\PHPUnit\Framework\Attributes\CoversClass(\local_healthcheck\exporter::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(\local_healthcheck\metric::class)]
 final class exporter_test extends \basic_testcase {
+    /**
+     * Render unlabeled and labeled.
+     */
     public function test_render_unlabeled_and_labeled(): void {
         $out = exporter::render([
             metric::single('moodle_maintenance_enabled', 'Maintenance.', 0),
@@ -43,6 +46,9 @@ final class exporter_test extends \basic_testcase {
         $this->assertSame($expected, $out);
     }
 
+    /**
+     * Label escaping of task classnames.
+     */
     public function test_label_escaping_of_task_classnames(): void {
         $out = exporter::render([
             (new metric('moodle_scheduled_task_faildelay_seconds', 'x'))
@@ -53,11 +59,17 @@ final class exporter_test extends \basic_testcase {
         $this->assertSame('a\\"b\\nc', exporter::escape_label("a\"b\nc"));
     }
 
+    /**
+     * Empty family still declares type.
+     */
     public function test_empty_family_still_declares_type(): void {
         $out = exporter::render([new metric('moodle_plugin_problem', 'Only abnormal.')]);
         $this->assertSame("# HELP moodle_plugin_problem Only abnormal.\n# TYPE moodle_plugin_problem gauge\n", $out);
     }
 
+    /**
+     * Format value.
+     */
     public function test_format_value(): void {
         $this->assertSame('3', exporter::format_value(3));
         $this->assertSame('1', exporter::format_value(true ? 1 : 0));
@@ -67,6 +79,9 @@ final class exporter_test extends \basic_testcase {
         $this->assertSame('+Inf', exporter::format_value(INF));
     }
 
+    /**
+     * Families with same name are merged.
+     */
     public function test_families_with_same_name_are_merged(): void {
         $out = exporter::render([
             (new metric('m', 'h'))->add(1, ['a' => 'x']),
@@ -76,11 +91,17 @@ final class exporter_test extends \basic_testcase {
         $this->assertStringContainsString("m{a=\"y\"} 2\n", $out);
     }
 
+    /**
+     * Invalid names are rejected.
+     */
     public function test_invalid_names_are_rejected(): void {
         $this->expectException(\coding_exception::class);
         new metric('moodle-bad-name', 'x');
     }
 
+    /**
+     * Reserved label names are rejected.
+     */
     public function test_reserved_label_names_are_rejected(): void {
         $this->expectException(\coding_exception::class);
         (new metric('ok', 'x'))->add(1, ['__name__' => 'nope']);

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.3 — 2026-12-11
+
+- Solo pruebas y estilo (sin cambios de funcionamiento respecto a 1.0.2):
+  - `test_manager_isolates_collector_errors` declara el `debugging()` esperado (`assertDebuggingCalled`).
+  - Docblocks en todos los métodos de prueba (requisito de moodle-cs con `--max-warnings 0`).
+
 ## 1.0.2 — 2026-12-11
 
 - `moodle_scheduled_tasks_overdue` y `moodle_scheduled_tasks_failing` cuentan solo tareas que cron realmente ejecuta:
